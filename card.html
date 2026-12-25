@@ -75,6 +75,37 @@ form p{font-size:15px;line-height:1.5;color:#535d70;margin:0 0 18px}
  legend{font-size:21px;margin-bottom:9px}
  fieldset{gap:10px;margin-bottom:16px}
 }
+#sound{display:block;margin-bottom:20px}
+#sound small{font-weight:400;color:#535d70}
+#problem{display:block;color:#a43031}
+button[hidden]{display:none}
+#listen{background:#07112de8;color:#ffe4ad}
+#choice{position:fixed;inset:0;z-index:3;display:grid;place-content:center;text-align:center;background:radial-gradient(#030721b0,#030721ed);gap:14px}
+#choice h2{font-size:clamp(30px,7vw,64px);color:#ffebbf;font-style:italic;margin:0 0 16px}
+#choice p{margin:0 0 12px;color:white;overflow-wrap:anywhere}
+#silent,#stopMusic{background:transparent;color:#ffebbf;border:0}
+#choice[hidden],.editing #choice,#player[hidden]{display:none}
+#player{position:fixed;right:0;top:0;width:36vw;height:100dvh;background:#050d26;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:8px}
+#player iframe{width:100%;aspect-ratio:16/9;min-height:200px;border:0}
+#player a{background:none;color:#fff4d6;font-size:14px;border:0;text-decoration:underline;padding:8px}
+#player div{display:flex;align-items:center;justify-content:space-between;width:100%}
+#stopMusic{font-size:14px;padding:10px}
+.music #scene,.music footer,.music #intro,.music #flash{width:64vw}
+@media(max-width:850px){
+ #player{width:100%;top:auto;bottom:0;height:260px;padding:6px;gap:4px}
+ #player iframe{height:200px;width:min(100%,356px)}
+ #player div{max-width:356px}
+ .music #scene,.music #intro,.music #flash{width:100%;height:calc(100dvh - 260px)}
+ .music footer{width:100%;bottom:268px}
+ .music article{transform:translateY(-6cqh)}
+}
+@media(max-height:520px) and (min-width:540px){
+ #player{width:42vw;top:0;height:100dvh}
+ .music #scene,.music #intro,.music #flash,.music footer{width:58vw}
+ .music #scene,.music #intro,.music #flash{height:100dvh}
+ .music footer{bottom:8px}
+}
+footer{flex-wrap:wrap}
 </style>
 <div id="scene"><canvas id="sky"></canvas><canvas id="view"></canvas>
 <main><article>
@@ -93,7 +124,16 @@ form p{font-size:15px;line-height:1.5;color:#535d70;margin:0 0 18px}
 </article></main>
 </div>
 <div id="intro" hidden><div id="comet"></div><div id="clock"></div></div><div id="flash"></div>
-<footer><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button></footer>
+<footer><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button><button id="listen" hidden>♫ YouTube</button></footer>
+<div id="choice" hidden>
+<h2>Bonne année 2027</h2>
+<p id="signature"></p>
+<button id="listenNow">♫ Ouvrir avec YouTube</button>
+<button id="silent">Ouvrir sans musique</button>
+</div>
+<aside id="player" hidden>
+<div><a id="external" target="_blank" rel="noopener noreferrer">Voir sur YouTube ↗</a><button id="stopMusic">Fermer le lecteur ×</button></div>
+</aside>
 <div id="editor" hidden>
 <header><button id="back">← Retour à la carte</button><span>✦ &nbsp; Vœux 2027</span></header>
 <div id="layout">
@@ -108,6 +148,10 @@ form p{font-size:15px;line-height:1.5;color:#535d70;margin:0 0 18px}
 <label>Prénom<input name="prenom" maxlength="24" autocomplete="off" placeholder="Marie"></label>
 <label>Nom<input name="nom" maxlength="24" autocomplete="off" placeholder="Martin"></label></fieldset>
 <p>Laissez le destinataire vide pour envoyer la même carte à tout le monde.</p>
+<label id="sound">Musique YouTube <small>(facultatif)</small>
+<input id="music" type="text" inputmode="url" autocomplete="off" placeholder="Collez un lien YouTube" aria-describedby="problem hint">
+<span id="problem" aria-live="polite"></span>
+<small id="hint">Votre destinataire pourra lancer la vidéo avec la carte. Certaines vidéos sont réservées à YouTube.</small></label>
 <button id="generate">Créer mon lien <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 </div>
 <section id="result" hidden>
@@ -122,6 +166,34 @@ form p{font-size:15px;line-height:1.5;color:#535d70;margin:0 0 18px}
 const $=id=>document.getElementById(id)
 const form=document.querySelector('form'), result=document.querySelector('section'), link=result.querySelector('input')
 const params=new URLSearchParams(location.search)
+function youtubeId(value){
+ try{
+  const url=new URL(/^[a-z]+:/i.test(value)?value:'https://'+value)
+  if(!['http:','https:'].includes(url.protocol))return ''
+  const host=url.hostname.replace(/^www\./,'')
+  let id=''
+  if(host==='youtu.be')id=url.pathname.slice(1)
+  if(['youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host)){
+   id=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)\/?$/)?.[1]
+  }
+  return /^[\w-]{11}$/.test(id||'')?id:''
+ }catch{return ''}
+}
+const video=params.get('yt')||''
+const hasVideo=/^[\w-]{11}$/.test(video)
+if(hasVideo)$('music').value='https://youtu.be/'+video
+function validateMusic(){
+ const value=$('music').value.trim()
+ const message=value&&!youtubeId(value)?'Collez le lien pour une vid\u00e9o YouTube ou videz ce champ.':''
+ $('music').setCustomValidity(message)
+ $('problem').textContent=message
+ return !message
+}
+$('music').oninput=()=>{
+ $('music').setCustomValidity('')
+ $('problem').textContent=''
+}
+$('music').onblur=validateMusic
 function show(p){
  const name=(...keys)=>keys.map(k=>(p.get(k)||'').trim().slice(0,24)).filter(Boolean).join(' ')
  $('recipient').textContent=name('prenom','nom')||name('pour')
@@ -131,6 +203,35 @@ function show(p){
 }
 show(params)
 for(const field of form.querySelectorAll('[name]'))field.value=params.get(field.name)||''
+let waiting=hasVideo&&location.hash!=='#creer'
+function closePlayer(){
+ $('player').querySelector('iframe')?.remove()
+ $('player').hidden=true
+ document.body.classList.remove('music')
+ $('listen').hidden=!hasVideo
+}
+function openCard(sound){
+ waiting=false
+ document.querySelector('footer').inert=false
+ $('choice').hidden=true
+ if(sound){
+  const frame=document.createElement('iframe')
+  frame.title='Vidéo YouTube de la carte'
+  frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
+  frame.referrerPolicy='strict-origin-when-cross-origin'
+  frame.src='https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&autoplay=1'
+  $('external').href='https://www.youtube.com/watch?v='+video
+  $('player').hidden=false
+  $('listen').hidden=true
+  document.body.classList.add('music')
+  $('player').prepend(frame)
+ }
+ refresh()
+}
+$('listenNow').onclick=()=>openCard(true)
+$('silent').onclick=()=>openCard(false)
+$('listen').onclick=()=>openCard(true)
+$('stopMusic').onclick=closePlayer
 let editing=false
 let refresh=()=>{}
 function draft(){
@@ -142,6 +243,10 @@ function route(){
  editing=location.hash==='#creer'
  document.body.classList.toggle('editing',editing)
  $('editor').hidden=!editing
+ closePlayer()
+ $('choice').hidden=editing||!waiting
+ $('signature').textContent=params.get('de')?'De la part de '+params.get('de').slice(0,24):''
+ document.querySelector('footer').inert=waiting&&!editing
  if(editing){
   $('mount').append($('scene'))
   draft()
@@ -173,14 +278,14 @@ function cardUrl(){
  url.hash=''
  url.search=''
  for(const [key,value] of new FormData(form))if(value.trim())url.searchParams.set(key,value.trim())
+ const id=youtubeId($('music').value.trim())
+ if(id)url.searchParams.set('yt',id)
  return url
 }
 form.onsubmit=e=>{
  e.preventDefault()
- const url=new URL(location.href)
- url.hash=''
- url.search=''
- for(const [key,value] of new FormData(form))if(value.trim())url.searchParams.set(key,value.trim())
+ if(!validateMusic())return $('music').reportValidity()
+ const url=cardUrl()
  if(!url.searchParams.get('de')){
   form.elements.de.setCustomValidity('Indiquez votre prénom.')
   return form.elements.de.reportValidity()
@@ -197,6 +302,7 @@ $('copy').onclick=async()=>{
 $('share').hidden=!navigator.share
 $('share').onclick=async()=>{try{await navigator.share({url:link.value,title:document.title})}catch{link.select();$('copy').textContent='Lien sélectionné'}}
 $('preview').onclick=()=>{
+ if(!validateMusic())return $('music').reportValidity()
  const url=cardUrl()
  location.assign(url.href)
 }
@@ -327,7 +433,7 @@ async function start(){
  onpointermove=e=>target=(e.clientX/scene.clientWidth-.5)*.022
  onresize=()=>{paint();resize();draw()}
  function frame(now){
-  if(paused||editing||document.hidden)return
+  if(paused||waiting||editing||document.hidden)return
   const delta=now-last
   if(delta>=31){
    if(delta>48&&++slow===20&&quality===1){quality=.5;resize()}
@@ -342,7 +448,7 @@ async function start(){
   pending=requestAnimationFrame(frame)
  }
  let pending
- function play(){cancelAnimationFrame(pending);last=performance.now();if(!paused&&!editing&&!document.hidden)pending=requestAnimationFrame(frame)}
+ function play(){cancelAnimationFrame(pending);last=performance.now();if(!paused&&!waiting&&!editing&&!document.hidden)pending=requestAnimationFrame(frame)}
  $('pause').onclick=()=>{paused=!paused;controls();play()}
  document.onvisibilitychange=play
  $('replay').onclick=()=>{
