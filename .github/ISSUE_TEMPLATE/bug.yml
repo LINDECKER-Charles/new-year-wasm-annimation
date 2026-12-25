@@ -1,0 +1,21 @@
+name: Signaler un problème
+description: Décrire un défaut de la carte, de l’animation ou du partage.
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment reproduire le problème ?
+      description: Utilisez des noms fictifs dans les liens et les captures.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Quel résultat attendiez-vous et que voyez-vous ?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Appareil et navigateur
+      placeholder: iPhone SE, Safari, mode portrait

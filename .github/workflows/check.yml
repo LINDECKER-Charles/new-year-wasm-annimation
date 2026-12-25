@@ -1,0 +1,46 @@
+name: Check WASM card
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup override set stable
+      - name: Build card
+        shell: pwsh
+        run: ./build.ps1
+      - name: Verify published and rebuilt cards
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict')
+          const { readFileSync } = require('node:fs')
+          const { execFileSync } = require('node:child_process')
+          const normalize = html => html.replace(/\r\n/g, '\n')
+          const template = normalize(readFileSync('card.html', 'utf8'))
+          const rebuilt = normalize(readFileSync('docs/index.html', 'utf8'))
+          const published = normalize(execFileSync('git', ['show', 'HEAD:docs/index.html'], { encoding: 'utf8' }))
+          const binary = readFileSync('scene.wasm')
+          assert.equal(rebuilt, template.replace('__WASM__', binary.toString('base64')))
+
+          for (const html of [published, rebuilt]) {
+            const [, encoded] = html.match(/atob\('([A-Za-z0-9+/=]+)'\)/)
+            assert.equal(html, template.replace('__WASM__', encoded))
+            const module = new WebAssembly.Module(Buffer.from(encoded, 'base64'))
+            const wasm = new WebAssembly.Instance(module).exports
+            assert.ok(wasm.memory instanceof WebAssembly.Memory)
+            for (const name of ['render', 'count', 'landscape', 'size']) {
+              assert.equal(typeof wasm[name], 'function', name)
+            }
+          }
+          JS

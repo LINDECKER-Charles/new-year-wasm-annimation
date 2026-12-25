@@ -1,0 +1,14 @@
+name: Proposer une amélioration
+description: Suggérer une évolution de la carte.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Que souhaitez-vous pouvoir faire ?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: À quoi ressemblerait le résultat ?
+      description: Vous pouvez joindre un croquis ou une capture anonymisée.
