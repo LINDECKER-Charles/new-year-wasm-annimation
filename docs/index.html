@@ -26,6 +26,14 @@ label{width:50%;font-size:14px}
 input{display:block;width:100%;font-size:16px;background:#172544;color:white;border:1px solid #63708e;border-radius:9px;padding:12px;margin:6px 0}
 #preview{display:block;color:white;background:none;border:0;text-decoration:underline;margin:6px auto}
 [hidden]{display:none}
+#intro[hidden]{display:none}#intro{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse,#06112d44,#010313d9)}
+#clock{display:grid;place-items:center;width:min(51vw,42vh);aspect-ratio:1;border:1px solid #ffdc8d9c;border-radius:50%;box-shadow:0 0 40px #ffcd6722,inset 0 0 30px #ffd37622;font:italic min(31vw,25vh) Georgia;color:#ffdf92;text-shadow:0 0 30px #ffa03299}
+#clock:before{content:'';position:absolute;width:min(55vw,45vh);aspect-ratio:1;border:2px dotted #ffe1a0;border-radius:50%;transform:rotate(var(--spin))}
+#comet{position:absolute;width:min(42vw,420px);height:2px;background:linear-gradient(90deg,transparent,#ffd479);transform:rotate(-24deg);transform-origin:right}
+#comet:after{content:'✦';position:absolute;right:-14px;top:-25px;line-height:50px;font-size:44px;color:white;text-shadow:0 0 12px gold,0 0 25px orange}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(#fff4d6,#ffce6955,transparent 74%);opacity:0}
+#replay{background:#07112dc9;color:#ffe4b2;padding:0 15px;font-size:14px}
+@media(max-width:480px){footer{gap:6px}#create{padding:10px 12px;font-size:14px}#replay{padding:0 10px}}
 </style>
 <canvas id="sky"></canvas><canvas id="view"></canvas>
 <main><article>
@@ -42,7 +50,8 @@ input{display:block;width:100%;font-size:16px;background:#172544;color:white;bor
 </svg>
 <div id="recipient"></div><div id="sender"></div>
 </article></main>
-<footer><button id="pause" aria-label="Pause">Ⅱ</button><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button></footer>
+<div id="intro" hidden><div id="comet"></div><div id="clock"></div></div><div id="flash"></div>
+<footer><button id="replay" hidden>Passer</button><button id="pause" aria-label="Pause">Ⅱ</button><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button></footer>
 <dialog id="editor">
 <button id="close" aria-label="Fermer">×</button>
 <h2>Mes vœux 2027</h2>
@@ -135,6 +144,37 @@ function paint(){
  }
 }
 paint()
+const duration=10
+let elapsed=paused?duration:0
+const article=document.querySelector('article')
+function opening(t){
+ const clamp=x=>Math.max(0,Math.min(x,1))
+ const ease=x=>1-(1-clamp(x))**3
+ const reveal=(element,start,scale)=>{
+  const progress=ease((t-start)/1.35)
+  element.style.opacity=progress
+  element.style.transform='translateY('+((1-progress)*22)+'px) scale('+(1-scale*(1-progress))+')'
+ }
+ $('intro').hidden=t>=5.6
+ $('intro').style.opacity=1-clamp((t-4.8)/.8)
+ const flight=clamp(t/2)
+ $('comet').style.left=(120*flight-50)+'%'
+ $('comet').style.top=(66-56*flight+6*Math.sin(flight*3.14))+'%'
+ $('comet').style.opacity=1-clamp((t-1.6)/.4)
+ const beat=t-2
+ $('clock').textContent=String(3-Math.floor(beat))
+ $('clock').style.opacity=t>=2&&t<5?Math.min(1,(1-beat%1)*5):0
+ $('clock').style.transform='scale('+(.75+.25*ease(beat%1))+')'
+ $('clock').style.setProperty('--spin',t*24+'deg')
+ $('flash').style.opacity=.8*Math.max(0,1-Math.abs(t-5.05)*2.5)
+ reveal(document.querySelector('.year'),4.95,.68)
+ reveal(document.querySelector('h1'),5.7,.16)
+ reveal($('recipient'),6.65,.18)
+ reveal($('sender'),7.6,.1)
+ article.style.transform='translateY(-3vh) scale('+(.94+.06*ease((t-5)/5))+')'
+ $('replay').hidden=false
+ $('replay').textContent=t<duration?'Passer':'Revoir'
+}
 function controls(){
  $('pause').textContent=paused?'▶':'Ⅱ'
  $('pause').setAttribute('aria-label',paused?'Lire':'Pause')
@@ -151,8 +191,9 @@ async function start(){
   gl.attachShader(program,shader)
  }
  attach(gl.VERTEX_SHADER,'attribute vec3 pos,col;varying lowp vec3 rgb;void main(){gl_Position=vec4(pos,1.);rgb=col;}')
- attach(gl.FRAGMENT_SHADER,'varying lowp vec3 rgb;uniform lowp float solid;void main(){gl_FragColor=vec4(rgb*(2.5-1.5*solid),solid);}')
+ attach(gl.FRAGMENT_SHADER,'varying lowp vec3 rgb;uniform lowp float solid,gain;void main(){gl_FragColor=vec4(rgb*gain,solid);}')
  gl.linkProgram(program);gl.useProgram(program)
+ const gain=gl.getUniformLocation(program,'gain')
  const solid=gl.getUniformLocation(program,'solid')
  const pos=gl.getAttribLocation(program,'pos'),col=gl.getAttribLocation(program,'col')
  gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col)
@@ -172,9 +213,9 @@ async function start(){
    gl.vertexAttribPointer(col,3,gl.FLOAT,false,(k+3)*4,k*4)
    gl.drawArrays(mode,0,n)
   }
-  gl.uniform1f(solid,0);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
+  gl.uniform1f(gain,2.5*Math.min(1,Math.max(0,(elapsed-4.8)*3)));gl.uniform1f(solid,0);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
   batch(wasm.render(time,aspect,quality),wasm.count(),2,gl.LINES)
-  gl.uniform1f(solid,1);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)
+  gl.uniform1f(gain,1);gl.uniform1f(solid,1);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)
   batch(wasm.landscape(aspect,turn),wasm.size(),3,gl.TRIANGLES)
  }
  onpointermove=e=>target=(e.clientX/innerWidth-.5)*.022
@@ -184,17 +225,27 @@ async function start(){
   const delta=now-last
   if(delta>=31){
    if(delta>48&&++slow===20&&quality===1){quality=.5;resize()}
+   if(elapsed<duration){
+    elapsed=Math.min(duration,elapsed+delta/1000)
+    opening(elapsed)
+   }
    time+=Math.min(delta,60)/1000;last=now
    turn+=(target+.004*Math.sin(time*.6)-turn)*.07
    draw()
   }
-  requestAnimationFrame(frame)
+  pending=requestAnimationFrame(frame)
  }
- function play(){last=performance.now();if(!paused&&!document.hidden)requestAnimationFrame(frame)}
+ let pending
+ function play(){cancelAnimationFrame(pending);last=performance.now();if(!paused&&!document.hidden)pending=requestAnimationFrame(frame)}
  $('pause').onclick=()=>{paused=!paused;controls();play()}
  document.onvisibilitychange=play
- resize();draw();play()
+ $('replay').onclick=()=>{
+  if(elapsed<duration){elapsed=duration}
+  else {elapsed=0;time=0;paused=false;controls()}
+  opening(elapsed);draw();play()
+ }
+ opening(elapsed);resize();draw();play()
 }
-start().catch(error=>{console.error(error);$('pause').hidden=true})
+start().catch(error=>{opening(duration);$('replay').hidden=true;console.error(error);$('pause').hidden=true})
 </script>
 </html>
