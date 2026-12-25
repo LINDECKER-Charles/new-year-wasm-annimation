@@ -151,7 +151,7 @@ footer{flex-wrap:wrap}
 <label id="sound">Musique YouTube <small>(facultatif)</small>
 <input id="music" type="text" inputmode="url" autocomplete="off" placeholder="Collez un lien YouTube" aria-describedby="problem hint">
 <span id="problem" aria-live="polite"></span>
-<small id="hint">Votre destinataire pourra lancer la vidéo avec la carte. Certaines vidéos sont réservées à YouTube.</small></label>
+<small id="hint">Ce navigateur retient votre vidéo pour les prochaines cartes. Videz le champ pour l’oublier.</small></label>
 <button id="generate">Créer mon lien <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 </div>
 <section id="result" hidden>
@@ -181,7 +181,24 @@ function youtubeId(value){
 }
 const video=params.get('yt')||''
 const hasVideo=/^[\w-]{11}$/.test(video)
-if(hasVideo)$('music').value='https://youtu.be/'+video
+const musicKey='voeux2027.youtube'
+function savedMusic(){
+ try{
+  const id=localStorage.getItem(musicKey)
+  return id&&/^[\w-]{11}$/.test(id)?'https://youtu.be/'+id:''
+ }catch{return ''}
+}
+function rememberMusic(){
+ const value=$('music').value.trim()
+ const id=youtubeId(value)
+ try{
+  if(id)localStorage.setItem(musicKey,id)
+  else if(!value)localStorage.removeItem(musicKey)
+ }catch{
+  $('hint').textContent='Stockage indisponible sur cet appareil. Ce choix vaut pour cette carte uniquement.'
+ }
+}
+$('music').value=savedMusic()
 function validateMusic(){
  const value=$('music').value.trim()
  const message=value&&!youtubeId(value)?'Collez le lien pour une vid\u00e9o YouTube ou videz ce champ.':''
@@ -190,6 +207,7 @@ function validateMusic(){
  return !message
 }
 $('music').oninput=()=>{
+ rememberMusic()
  $('music').setCustomValidity('')
  $('problem').textContent=''
 }
@@ -285,6 +303,7 @@ function cardUrl(){
 form.onsubmit=e=>{
  e.preventDefault()
  if(!validateMusic())return $('music').reportValidity()
+ rememberMusic()
  const url=cardUrl()
  if(!url.searchParams.get('de')){
   form.elements.de.setCustomValidity('Indiquez votre prénom.')
@@ -303,6 +322,7 @@ $('share').hidden=!navigator.share
 $('share').onclick=async()=>{try{await navigator.share({url:link.value,title:document.title})}catch{link.select();$('copy').textContent='Lien sélectionné'}}
 $('preview').onclick=()=>{
  if(!validateMusic())return $('music').reportValidity()
+ rememberMusic()
  const url=cardUrl()
  location.assign(url.href)
 }

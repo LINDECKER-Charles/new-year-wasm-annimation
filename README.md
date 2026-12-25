@@ -16,6 +16,8 @@ Les noms sont visibles dans lâ€™URL. Toute personne qui reÃ§oit le lien p
 
 ### Musique facultative
 
+Le navigateur mémorise uniquement l’identifiant de la dernière vidéo saisie dans le stockage local. Videz le champ pour effacer ce choix. Ouvrir une carte reçue ne change pas cette préférence.
+
 Le destinataire peut ouvrir la carte avec ou sans YouTube. Le lecteur visible se charge uniquement à sa demande. Si le son ne démarre pas, appuyez sur Lecture dans la vidéo. Certaines vidéos interdisent la lecture intégrée. Le lien sous la vidéo permet de l’ouvrir sur YouTube.
 
 La carte fonctionne hors ligne. La vidéo nécessite Internet et une page servie en HTTP ou HTTPS.
