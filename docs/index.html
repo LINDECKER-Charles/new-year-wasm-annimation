@@ -8,24 +8,19 @@
 body{margin:0;color:#ffebbf;background:linear-gradient(#030721,#142352 55%,#a65d80 72%,#142349 73%,#04091c);font:16px system-ui}
 canvas,main{position:fixed;inset:0;width:100%;height:100%}
 main{display:grid;place-items:center;text-align:center;pointer-events:none}
-article{width:min(94vw,110vh);transform:translateY(-3vh);text-shadow:0 3px 20px #000}
-h1{font:italic  normal min(9vw,10vh) Georgia;margin:0;color:#fff4d6}
-h1{margin-bottom:1vh}.year{margin-bottom:1vh;display:block;width:100%;overflow:visible;filter:drop-shadow(0 6px 12px #080718)}
-#recipient{font:italic min(9vw,7vh) Georgia;overflow-wrap:anywhere;line-height:1.04}
-#sender{margin:14px auto 0;max-width:84vw;text-shadow:0 1px 5px #020617,0 1px 8px #020617;font-size:clamp(15px,2.4vh,24px);overflow-wrap:anywhere;color:white}
+article{width:min(94cqw,110cqh);transform:translateY(-3cqh);text-shadow:0 3px 20px #000}
+h1{font:italic  normal min(9cqw,10cqh) Georgia;margin:0;color:#fff4d6}
+h1{margin-bottom:1cqh}.year{margin-bottom:1cqh;display:block;width:100%;overflow:visible;filter:drop-shadow(0 6px 12px #080718)}
+#recipient{font:italic min(9cqw,7cqh) Georgia;overflow-wrap:anywhere;line-height:1.04}
+#sender{margin:clamp(5px,1.7cqh,14px) auto 0;max-width:84cqw;text-shadow:0 1px 5px #020617,0 1px 8px #020617;font-size:clamp(13px,2.4cqh,24px);overflow-wrap:anywhere;color:white}
 footer{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;width:100%}
 button,a{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:32px;background:linear-gradient(#fff0c8,#eeb568);color:#281826;border:1px solid #ffdfa2;font:600 16px system-ui;padding:13px 22px;cursor:pointer;text-decoration:none}
-#close{background:#07112dc9;color:#ffe4b2;padding:0;width:50px;height:50px}
-dialog{background:#0b1533;color:white;border:1px solid #b19167;border-radius:22px;width:min(94vw,450px);padding:24px}
-dialog::backdrop{background:#01051aba}
-h2{font:italic 32px Georgia;color:#ffe2ae;margin:4px 0 24px}
-#close{position:absolute;right:13px;top:13px;font-size:25px;border:0}
+
 fieldset{display:flex;gap:10px;border:0;padding:0;margin:0 0 20px;min-width:0}
-legend{margin-bottom:8px;color:#ffe1ac}
-label{width:50%;font-size:14px}
-input{display:block;width:100%;font-size:16px;background:#172544;color:white;border:1px solid #63708e;border-radius:9px;padding:12px;margin:6px 0}
-#preview{display:block;color:white;background:none;border:0;text-decoration:underline;margin:6px auto}
-[hidden]{display:none}
+legend{font:24px Georgia;color:#152341;margin-bottom:15px}
+label{flex:1;min-width:0;font-size:14px;font-weight:600}
+input{display:block;width:100%;font:16px system-ui;background:#fffefa;color:#142241;border:1px solid #c8c6c0;border-radius:10px;padding:13px;margin:7px 0}
+input:focus{outline:2px solid #a97a36;outline-offset:2px}
 #intro[hidden]{display:none}#intro{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse,#06112d44,#010313d9)}
 #clock{display:grid;place-items:center;font:italic min(31vw,25vh) Georgia;color:#ffdf92;text-shadow:0 0 30px #ffa03299}
 
@@ -44,8 +39,44 @@ input{display:block;width:100%;font-size:16px;background:#172544;color:white;bor
 #pause svg:last-child{fill:currentColor}
 footer{align-items:center}
 @media(max-width:480px){footer{gap:6px}#create{padding:10px 12px;font-size:14px}#transport button{width:42px;height:42px}}
+#scene{color:#ffebbf;position:fixed;inset:0;container-type:size;overflow:hidden}
+#scene canvas,#scene main{position:absolute}
+.editing{background:#faf7ef;color:#162441}
+.editing footer,.editing #intro,.editing #flash{display:none}
+#editor{max-width:1320px;margin:auto;padding:0 5vw 46px}
+header,.caption,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:88px;border-bottom:1px solid #dcd5c7;margin-bottom:clamp(28px,6vh,78px)}
+#back,#preview,#editLink{background:none;border:0;color:#243659;padding:9px 0;font-size:15px}
+header span,.caption span{font:italic 22px Georgia;color:#895b22}
+#layout{display:grid;grid-template-columns:1.13fr 1fr;gap:6vw;align-items:center}
+figure{margin:0;min-width:0}
+.editing #scene{position:relative;aspect-ratio:1/1.04;border-radius:22px;box-shadow:0 16px 36px #11234125}
+.caption{margin-top:14px}
+.caption span{font:16px Georgia;color:#45516a}
+form{min-width:0}
+h2{font:normal clamp(40px,4.4vw,70px)/1.04 Georgia;letter-spacing:-.045em;margin:0 0 30px}
+h2 em{color:#946220}
+fieldset{gap:16px;margin:0 0 24px}
+legend small{font:14px system-ui;color:#67686d}
+form p{font-size:15px;line-height:1.5;color:#535d70;margin:0 0 18px}
+#generate,#copy,#share{background:#122346;color:#ffebbe;border:0;min-height:52px;width:100%;border-radius:12px}
+#generate:hover,#copy:hover,#share:hover{background:#253e6a}
+#generate svg{margin-left:8px}
+#editLink{margin-top:10px}
+#result input{margin:16px 0}
+@media(max-width:850px){
+ #layout{grid-template-columns:1fr;gap:20px}
+ #editor{max-width:590px}
+ header{height:62px;margin-bottom:20px}
+ header span{font-size:18px}
+ .editing #scene{aspect-ratio:1.55;border-radius:15px}
+ .caption{margin-top:6px}
+ h2{font-size:37px;margin-bottom:20px}
+ legend{font-size:21px;margin-bottom:9px}
+ fieldset{gap:10px;margin-bottom:16px}
+}
 </style>
-<canvas id="sky"></canvas><canvas id="view"></canvas>
+<div id="scene"><canvas id="sky"></canvas><canvas id="view"></canvas>
 <main><article>
 <h1>Bonne année</h1>
 <svg class="year" viewBox="0 0 600 175" aria-label="2027">
@@ -60,25 +91,33 @@ footer{align-items:center}
 </svg>
 <div id="recipient"></div><div id="sender"></div>
 </article></main>
+</div>
 <div id="intro" hidden><div id="comet"></div><div id="clock"></div></div><div id="flash"></div>
 <footer><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button></footer>
-<dialog id="editor">
-<button id="close" aria-label="Fermer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
-<h2>Mes vœux 2027</h2>
+<div id="editor" hidden>
+<header><button id="back">← Retour à la carte</button><span>✦ &nbsp; Vœux 2027</span></header>
+<div id="layout">
+<figure><div id="mount"></div><figcaption class="caption"><span>Aperçu de la carte</span><button type="button" id="preview">▷ Voir l’animation</button></figcaption></figure>
 <form>
+<div id="fields">
+<h2>Créer <em>mes vœux</em></h2>
 <fieldset><legend>De la part de</legend>
-<label>Prénom<input name="de" maxlength="24" autocomplete="given-name" required></label>
-<label>Nom<input name="deNom" maxlength="24" autocomplete="family-name"></label></fieldset>
-<fieldset><legend>Pour qui ? (facultatif)</legend>
-<label>Prénom<input name="prenom" maxlength="24"></label>
-<label>Nom<input name="nom" maxlength="24"></label></fieldset>
-<button>Créer le lien</button>
-<section hidden>
+<label>Prénom<input name="de" maxlength="24" autocomplete="given-name" required placeholder="Claude"></label>
+<label>Nom <small>(facultatif)</small><input name="deNom" maxlength="24" autocomplete="family-name" placeholder="Dupont"></label></fieldset>
+<fieldset><legend>Pour qui ? <small>(facultatif)</small></legend>
+<label>Prénom<input name="prenom" maxlength="24" autocomplete="off" placeholder="Marie"></label>
+<label>Nom<input name="nom" maxlength="24" autocomplete="off" placeholder="Martin"></label></fieldset>
+<p>Laissez le destinataire vide pour envoyer la même carte à tout le monde.</p>
+<button id="generate">Créer mon lien <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</div>
+<section id="result" hidden>
+<h2>Vos vœux sont <em>prêts !</em></h2>
+<p>Envoyez ce lien à vos proches pour qu’ils découvrent votre carte animée.</p>
 <input aria-label="Lien à partager" readonly>
-<button type="button" id="copy">Copier</button> <button type="button" id="share">Partager</button>
-<button type="button" id="preview">Voir la carte</button>
+<div class="row"><button type="button" id="copy" aria-live="polite">Copier le lien</button><button type="button" id="share">Partager</button></div>
+<button type="button" id="editLink">← Modifier mes vœux</button>
 </section>
-</form></dialog>
+</form></div></div>
 <script>
 const $=id=>document.getElementById(id)
 const form=document.querySelector('form'), result=document.querySelector('section'), link=result.querySelector('input')
@@ -88,36 +127,87 @@ function show(p){
  $('recipient').textContent=name('prenom','nom')||name('pour')
  const from=name('de','deNom')
  $('sender').textContent=from?'De la part de '+from:'Que cette année vous apporte joie, amour et santé !'
- $('recipient').style.fontSize='min('+Math.min(9,124/Math.max(1,$('recipient').textContent.length))+'vw,7vh)'
+ $('recipient').style.fontSize='min('+Math.min(9,124/Math.max(1,$('recipient').textContent.length))+'cqw,7cqh)'
 }
 show(params)
 for(const field of form.querySelectorAll('[name]'))field.value=params.get(field.name)||''
-$('create').onclick=()=>$('editor').showModal()
-$('close').onclick=()=>$('editor').close()
-form.oninput=()=>result.hidden=true
+let editing=false
+let refresh=()=>{}
+function draft(){
+ const data=new URLSearchParams(new FormData(form))
+ show(data)
+ if(!data.get('de').trim()&&!data.get('deNom').trim())$('sender').textContent=''
+}
+function route(){
+ editing=location.hash==='#creer'
+ document.body.classList.toggle('editing',editing)
+ $('editor').hidden=!editing
+ if(editing){
+  $('mount').append($('scene'))
+  draft()
+ }else{
+  document.body.prepend($('scene'))
+  show(params)
+ }
+ document.title=editing?'Créer mes vœux · 2027':'Bonne année 2027'
+ scrollTo(0,0)
+ refresh()
+}
+$('create').onclick=()=>location.hash='creer'
+$('back').onclick=()=>{
+ history.pushState(null,'',location.href.split('#')[0])
+ route()
+}
+window.addEventListener('hashchange',route)
+form.oninput=()=>{
+ form.elements.de.setCustomValidity('')
+ draft()
+}
+$('editLink').onclick=()=>{
+ result.hidden=true
+ $('fields').hidden=false
+ form.elements.de.focus()
+}
+function cardUrl(){
+ const url=new URL(location.href)
+ url.hash=''
+ url.search=''
+ for(const [key,value] of new FormData(form))if(value.trim())url.searchParams.set(key,value.trim())
+ return url
+}
 form.onsubmit=e=>{
  e.preventDefault()
  const url=new URL(location.href)
+ url.hash=''
  url.search=''
  for(const [key,value] of new FormData(form))if(value.trim())url.searchParams.set(key,value.trim())
- if(!url.searchParams.get('de'))return form.elements.de.focus()
+ if(!url.searchParams.get('de')){
+  form.elements.de.setCustomValidity('Indiquez votre prénom.')
+  return form.elements.de.reportValidity()
+ }
+ $('fields').hidden=true
  link.value=url.href
  result.hidden=false
- $('copy').textContent='Copier'
+ $('copy').textContent='Copier le lien'
 }
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(link.value);$('copy').textContent='Copié !'}
- catch{link.select()}
+ catch{link.select();$('copy').textContent='Lien sélectionné'}
 }
 $('share').hidden=!navigator.share
-$('share').onclick=async()=>{try{await navigator.share({url:link.value,title:document.title})}catch{link.select()}}
-$('preview').onclick=()=>location.assign(link.value)
+$('share').onclick=async()=>{try{await navigator.share({url:link.value,title:document.title})}catch{link.select();$('copy').textContent='Lien sélectionné'}}
+$('preview').onclick=()=>{
+ const url=cardUrl()
+ location.assign(url.href)
+}
 
+const scene=$('scene')
+route()
 const sky=$('sky'),ctx=sky.getContext('2d')
 const gl=$('view').getContext('webgl',{alpha:true,antialias:false})
 let time=0, last=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 function paint(){
- const w=sky.width=innerWidth,h=sky.height=innerHeight
+ const w=sky.width=scene.clientWidth,h=sky.height=scene.clientHeight
  const gradient=ctx.createLinearGradient(0,0,0,h)
  ;['#02051b','#0b1842','#213a72','#e88d85','#466295','#081433'].forEach((color,i)=>gradient.addColorStop([0,.36,.57,.72,.74,1][i],color))
  ctx.fillStyle=gradient
@@ -181,7 +271,7 @@ function opening(t){
  reveal(document.querySelector('h1'),5.7,.16)
  reveal($('recipient'),6.65,.18)
  reveal($('sender'),7.6,.1)
- article.style.transform='translateY(-3vh) scale('+(.94+.06*ease((t-5)/5))+')'
+ article.style.transform='translateY(-3cqh) scale('+(.94+.06*ease((t-5)/5))+')'
  $('replay').hidden=false
  icon($('replay'),t>=duration,'Passer','Revoir')
 }
@@ -214,15 +304,15 @@ async function start(){
  const pos=gl.getAttribLocation(program,'pos'),col=gl.getAttribLocation(program,'col')
  gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
- let quality=innerWidth<700?.5:1,turn=0,target=0,slow=0
+ let quality=scene.clientWidth<700?.5:1,turn=0,target=0,slow=0
  function resize(){
-  const ratio=Math.min(2,devicePixelRatio,Math.sqrt(1500000*quality/(innerWidth*innerHeight)))
-  gl.canvas.width=innerWidth*ratio;gl.canvas.height=innerHeight*ratio
+  const ratio=Math.min(2,devicePixelRatio,Math.sqrt(1500000*quality/(scene.clientWidth*scene.clientHeight)))
+  gl.canvas.width=scene.clientWidth*ratio;gl.canvas.height=scene.clientHeight*ratio
   gl.viewport(0,0,gl.canvas.width,gl.canvas.height)
  }
  function draw(){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-  const aspect=innerWidth/innerHeight
+  const aspect=scene.clientWidth/scene.clientHeight
   function batch(pointer,n,k,mode){
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(wasm.memory.buffer,pointer,n*(k+3)),gl.DYNAMIC_DRAW)
    gl.vertexAttribPointer(pos,k,gl.FLOAT,false,(k+3)*4,0)
@@ -234,14 +324,14 @@ async function start(){
   gl.uniform1f(gain,1);gl.uniform1f(solid,1);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)
   batch(wasm.landscape(aspect,turn),wasm.size(),3,gl.TRIANGLES)
  }
- onpointermove=e=>target=(e.clientX/innerWidth-.5)*.022
+ onpointermove=e=>target=(e.clientX/scene.clientWidth-.5)*.022
  onresize=()=>{paint();resize();draw()}
  function frame(now){
-  if(paused||document.hidden)return
+  if(paused||editing||document.hidden)return
   const delta=now-last
   if(delta>=31){
    if(delta>48&&++slow===20&&quality===1){quality=.5;resize()}
-   if(elapsed<duration){
+   if(!editing&&elapsed<duration){
     elapsed=Math.min(duration,elapsed+delta/1000)
     opening(elapsed)
    }
@@ -252,7 +342,7 @@ async function start(){
   pending=requestAnimationFrame(frame)
  }
  let pending
- function play(){cancelAnimationFrame(pending);last=performance.now();if(!paused&&!document.hidden)pending=requestAnimationFrame(frame)}
+ function play(){cancelAnimationFrame(pending);last=performance.now();if(!paused&&!editing&&!document.hidden)pending=requestAnimationFrame(frame)}
  $('pause').onclick=()=>{paused=!paused;controls();play()}
  document.onvisibilitychange=play
  $('replay').onclick=()=>{
@@ -260,7 +350,15 @@ async function start(){
   else {elapsed=0;time=0;paused=false;controls()}
   opening(elapsed);draw();play()
  }
- $('pause').hidden=false;opening(elapsed);resize();draw();play()
+ $('pause').hidden=false
+ refresh=()=>{
+  elapsed=editing?duration:0
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)elapsed=duration
+  opening(elapsed)
+  paint();resize();draw();play()
+ }
+ new ResizeObserver(onresize).observe(scene)
+ refresh()
 }
 start().catch(error=>{opening(duration);$('replay').hidden=true;console.error(error);$('pause').hidden=true})
 </script>
