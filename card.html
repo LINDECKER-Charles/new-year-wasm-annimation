@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Bonne année 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ffebbf;background:linear-gradient(#030721,#142352 55%,#a65d80 72%,#142349 73%,#04091c);font:16px system-ui}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}
+main{display:grid;place-items:center;text-align:center;pointer-events:none}
+article{width:min(94vw,110vh);transform:translateY(-3vh);text-shadow:0 3px 20px #000}
+h1{font:italic  normal min(9vw,10vh) Georgia;margin:0;color:#fff4d6}
+h1{margin-bottom:1vh}.year{margin-bottom:1vh;display:block;width:100%;overflow:visible;filter:drop-shadow(0 6px 12px #080718)}
+#recipient{font:italic min(9vw,7vh) Georgia;overflow-wrap:anywhere;line-height:1.04}
+#sender{margin:14px auto 0;max-width:84vw;text-shadow:0 1px 5px #020617,0 1px 8px #020617;font-size:clamp(15px,2.4vh,24px);overflow-wrap:anywhere;color:white}
+footer{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;width:100%}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:32px;background:linear-gradient(#fff0c8,#eeb568);color:#281826;border:1px solid #ffdfa2;font:600 16px system-ui;padding:13px 22px;cursor:pointer;text-decoration:none}
+#pause,#close{background:#07112dc9;color:#ffe4b2;padding:0;width:50px;height:50px}
+dialog{background:#0b1533;color:white;border:1px solid #b19167;border-radius:22px;width:min(94vw,450px);padding:24px}
+dialog::backdrop{background:#01051aba}
+h2{font:italic 32px Georgia;color:#ffe2ae;margin:4px 0 24px}
+#close{position:absolute;right:13px;top:13px;font-size:25px;border:0}
+fieldset{display:flex;gap:10px;border:0;padding:0;margin:0 0 20px;min-width:0}
+legend{margin-bottom:8px;color:#ffe1ac}
+label{width:50%;font-size:14px}
+input{display:block;width:100%;font-size:16px;background:#172544;color:white;border:1px solid #63708e;border-radius:9px;padding:12px;margin:6px 0}
+#preview{display:block;color:white;background:none;border:0;text-decoration:underline;margin:6px auto}
+[hidden]{display:none}
+</style>
+<canvas id="sky"></canvas><canvas id="view"></canvas>
+<main><article>
+<h1>Bonne année</h1>
+<svg class="year" viewBox="0 0 600 175" aria-label="2027">
+<defs>
+<linearGradient id="gold" x2="0" y2="1">
+<stop stop-color="#fffad9"/><stop offset=".23" stop-color="#ffdc84"/><stop offset=".45" stop-color="#fffad9"/><stop offset=".58" stop-color="#da8a2c"/><stop offset=".82" stop-color="#ffda79"/><stop offset="1" stop-color="#fffadb"/>
+</linearGradient>
+<text id="digits" x="300" y="152" text-anchor="middle" font-family="Georgia,serif" font-size="214" font-weight="bold" textLength="533" lengthAdjust="spacingAndGlyphs">2027</text>
+</defs>
+<use href="#digits" y="6" fill="#844017" stroke="#572916" stroke-width="3"/>
+<use href="#digits" fill="url(#gold)" stroke="#fff1bc" stroke-width="1.6"/>
+</svg>
+<div id="recipient"></div><div id="sender"></div>
+</article></main>
+<footer><button id="pause" aria-label="Pause">Ⅱ</button><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button></footer>
+<dialog id="editor">
+<button id="close" aria-label="Fermer">×</button>
+<h2>Mes vœux 2027</h2>
+<form>
+<fieldset><legend>De la part de</legend>
+<label>Prénom<input name="de" maxlength="24" autocomplete="given-name" required></label>
+<label>Nom<input name="deNom" maxlength="24" autocomplete="family-name"></label></fieldset>
+<fieldset><legend>Pour qui ? (facultatif)</legend>
+<label>Prénom<input name="prenom" maxlength="24"></label>
+<label>Nom<input name="nom" maxlength="24"></label></fieldset>
+<button>Créer le lien</button>
+<section hidden>
+<input aria-label="Lien à partager" readonly>
+<button type="button" id="copy">Copier</button> <button type="button" id="share">Partager</button>
+<button type="button" id="preview">Voir la carte</button>
+</section>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const form=document.querySelector('form'), result=document.querySelector('section'), link=result.querySelector('input')
+const params=new URLSearchParams(location.search)
+function show(p){
+ const name=(...keys)=>keys.map(k=>(p.get(k)||'').trim().slice(0,24)).filter(Boolean).join(' ')
+ $('recipient').textContent=name('prenom','nom')||name('pour')
+ const from=name('de','deNom')
+ $('sender').textContent=from?'De la part de '+from:'Que cette année vous apporte joie, amour et santé !'
+ $('recipient').style.fontSize='min('+Math.min(9,124/Math.max(1,$('recipient').textContent.length))+'vw,7vh)'
+}
+show(params)
+for(const field of form.querySelectorAll('[name]'))field.value=params.get(field.name)||''
+$('create').onclick=()=>$('editor').showModal()
+$('close').onclick=()=>$('editor').close()
+form.oninput=()=>result.hidden=true
+form.onsubmit=e=>{
+ e.preventDefault()
+ const url=new URL(location.href)
+ url.search=''
+ for(const [key,value] of new FormData(form))if(value.trim())url.searchParams.set(key,value.trim())
+ if(!url.searchParams.get('de'))return form.elements.de.focus()
+ link.value=url.href
+ result.hidden=false
+ $('copy').textContent='Copier'
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(link.value);$('copy').textContent='Copié !'}
+ catch{link.select()}
+}
+$('share').hidden=!navigator.share
+$('share').onclick=async()=>{try{await navigator.share({url:link.value,title:document.title})}catch{link.select()}}
+$('preview').onclick=()=>location.assign(link.value)
+
+const sky=$('sky'),ctx=sky.getContext('2d')
+const gl=$('view').getContext('webgl',{alpha:true,antialias:false})
+let time=0, last=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function paint(){
+ const w=sky.width=innerWidth,h=sky.height=innerHeight
+ const gradient=ctx.createLinearGradient(0,0,0,h)
+ ;['#02051b','#0b1842','#213a72','#e88d85','#466295','#081433'].forEach((color,i)=>gradient.addColorStop([0,.36,.57,.72,.74,1][i],color))
+ ctx.fillStyle=gradient
+ ctx.fillRect(0,0,w,h)
+ let seed=17
+ function random(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let i=0;i<w*1.3;i++){
+  const x=random()*w,y=random()*h*.69,r=random()**5*1.5+.35
+  ctx.fillStyle='rgba(255,235,195,'+random()+')'
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()
+  if(r>1.65){ctx.fillRect(x-5,y,10,.7);ctx.fillRect(x,y-6,.7,12)}
+ }
+ for(let layer=0;layer<3;layer++){
+  let y=h*(.71+layer*.024)
+  for(let x=0;x<w;){
+   const next=x+random()*w*.095+14
+   const top=h*(.68+layer*.024-random()*.08-Math.abs(x/w-.5)*.11)
+   const end=h*(.71+layer*.024)
+   const peak=(x+next)*.5
+   function face(color,...points){
+    ctx.fillStyle=color;ctx.beginPath()
+    for(const [u,v] of points)ctx.lineTo(u,v)
+    ctx.fill()
+   }
+   face(['#645783','#384879','#182950'][layer],[x,y],[peak,top],[next,end],[next,h*.77],[x,h*.77])
+   face(['#ffccbc','#bda8c1','#7891bc'][layer],[x,y],[peak,top],[peak+(next-peak)*.56,top+(end-top)*.56],[peak,top+7],[peak-4,top+15],[peak-6,top+10])
+   x=next;y=end
+  }
+ }
+ for(let i=0;i<2000;i++){
+  const d=random(),x=w*(.5+(random()-.5)*(.08+d*.55))
+  ctx.fillStyle=random()<.35?'#ffd78655':'#9dbaff33'
+  ctx.fillRect(x,h*(.77+.23*d),random()*w*.042,1)
+ }
+}
+paint()
+function controls(){
+ $('pause').textContent=paused?'▶':'Ⅱ'
+ $('pause').setAttribute('aria-label',paused?'Lire':'Pause')
+}
+controls()
+async function start(){
+ const {instance:{exports:wasm}}=await WebAssembly.instantiate(Uint8Array.from(atob('__WASM__'),c=>c.charCodeAt(0)))
+ if(!gl){$('pause').hidden=true;return}
+ const program=gl.createProgram()
+ function attach(type,code){
+  const shader=gl.createShader(type)
+  gl.shaderSource(shader,code);gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+  gl.attachShader(program,shader)
+ }
+ attach(gl.VERTEX_SHADER,'attribute vec3 pos,col;varying lowp vec3 rgb;void main(){gl_Position=vec4(pos,1.);rgb=col;}')
+ attach(gl.FRAGMENT_SHADER,'varying lowp vec3 rgb;uniform lowp float solid;void main(){gl_FragColor=vec4(rgb*(2.5-1.5*solid),solid);}')
+ gl.linkProgram(program);gl.useProgram(program)
+ const solid=gl.getUniformLocation(program,'solid')
+ const pos=gl.getAttribLocation(program,'pos'),col=gl.getAttribLocation(program,'col')
+ gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ let quality=innerWidth<700?.5:1,turn=0,target=0,slow=0
+ function resize(){
+  const ratio=Math.min(2,devicePixelRatio,Math.sqrt(1500000*quality/(innerWidth*innerHeight)))
+  gl.canvas.width=innerWidth*ratio;gl.canvas.height=innerHeight*ratio
+  gl.viewport(0,0,gl.canvas.width,gl.canvas.height)
+ }
+ function draw(){
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  const aspect=innerWidth/innerHeight
+  function batch(pointer,n,k,mode){
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(wasm.memory.buffer,pointer,n*(k+3)),gl.DYNAMIC_DRAW)
+   gl.vertexAttribPointer(pos,k,gl.FLOAT,false,(k+3)*4,0)
+   gl.vertexAttribPointer(col,3,gl.FLOAT,false,(k+3)*4,k*4)
+   gl.drawArrays(mode,0,n)
+  }
+  gl.uniform1f(solid,0);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
+  batch(wasm.render(time,aspect,quality),wasm.count(),2,gl.LINES)
+  gl.uniform1f(solid,1);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)
+  batch(wasm.landscape(aspect,turn),wasm.size(),3,gl.TRIANGLES)
+ }
+ onpointermove=e=>target=(e.clientX/innerWidth-.5)*.022
+ onresize=()=>{paint();resize();draw()}
+ function frame(now){
+  if(paused||document.hidden)return
+  const delta=now-last
+  if(delta>=31){
+   if(delta>48&&++slow===20&&quality===1){quality=.5;resize()}
+   time+=Math.min(delta,60)/1000;last=now
+   turn+=(target+.004*Math.sin(time*.6)-turn)*.07
+   draw()
+  }
+  requestAnimationFrame(frame)
+ }
+ function play(){last=performance.now();if(!paused&&!document.hidden)requestAnimationFrame(frame)}
+ $('pause').onclick=()=>{paused=!paused;controls();play()}
+ document.onvisibilitychange=play
+ resize();draw();play()
+}
+start().catch(error=>{console.error(error);$('pause').hidden=true})
+</script>
+</html>
