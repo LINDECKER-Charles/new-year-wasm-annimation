@@ -79,40 +79,24 @@ form p{font-size:15px;line-height:1.5;color:#535d70;margin:0 0 18px}
 #sound small{font-weight:400;color:#535d70}
 #problem{display:block;color:#a43031}
 button[hidden]{display:none}
-#listen{background:#07112de8;color:#ffe4ad}
+
 #choice{position:fixed;inset:0;z-index:3;display:grid;place-content:center;text-align:center;background:radial-gradient(#030721b0,#030721ed);gap:14px}
 #choice h2{font-size:clamp(30px,7vw,64px);color:#ffebbf;font-style:italic;margin:0 0 16px}
 #choice p{margin:0 0 12px;color:white;overflow-wrap:anywhere}
-#silent,#stopMusic{background:transparent;color:#ffebbf;border:0}
-#choice[hidden],.editing #choice,#player[hidden]{display:none}
-#player{position:fixed;right:0;top:0;width:36vw;height:100dvh;background:#050d26;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:8px}
-#player iframe{width:100%;aspect-ratio:16/9;min-height:200px;border:0}
-#player a{background:none;color:#fff4d6;font-size:14px;border:0;text-decoration:underline;padding:8px}
-#player div{display:flex;align-items:center;justify-content:space-between;width:100%}
-#stopMusic{font-size:14px;padding:10px}
-.music #scene,.music footer,.music #intro,.music #flash{width:64vw}
-@media(max-width:850px){
- #player{width:100%;top:auto;bottom:0;height:260px;padding:6px;gap:4px}
- #player iframe{height:200px;width:min(100%,356px)}
- #player div{max-width:356px}
- .music #scene,.music #intro,.music #flash{width:100%;height:calc(100dvh - 260px)}
- .music footer{width:100%;bottom:268px}
- .music article{transform:translateY(-6cqh)}
-}
-@media(max-height:520px) and (min-width:540px){
- #player{width:42vw;top:0;height:100dvh}
- .music #scene,.music #intro,.music #flash,.music footer{width:58vw}
- .music #scene,.music #intro,.music #flash{height:100dvh}
- .music footer{bottom:8px}
-}
-footer{flex-wrap:wrap}
+#silent{background:transparent;color:#ffebbf;border:0}
+#choice[hidden],.editing #choice,#volumeBox[hidden],#volumePanel[hidden]{display:none}
 #volumeBox{position:relative}
-#volumeButton{width:46px;height:46px;padding:0;color:#ffe4ad;background:#07112dea;border:1px solid #ffdda76b}
-#volumePanel{position:absolute;bottom:55px;left:0;padding:12px 16px;background:#081632;border:1px solid #ffdda76b;border-radius:16px;box-shadow:0 6px 24px #02061b90;color:#ffebbf;width:206px}
-#volumePanel label{display:flex;justify-content:space-between}
-#level{padding:0;accent-color:#ffda8e;background:none;cursor:pointer;height:30px;margin:4px 0 0}
-#volumeBox[hidden],#volumePanel[hidden]{display:none}
-@media(max-width:540px){.music footer{gap:4px}.music #create{padding:10px;font-size:13px}.music #create svg{display:none}}
+#volumeButton,#mute{background:#07112dea;color:#ffe4ad;border:1px solid #ffdda76b;width:46px;height:46px;padding:0;box-shadow:0 4px 16px #02061b80}
+#volumeButton:hover,#volumeButton[aria-expanded=true]{background:#26385a}
+#volumePanel{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 5px 5px;background:#06102bf5;border:1px solid #ffdda76b;border-radius:32px;box-shadow:0 8px 24px #02061b90;color:#ffe6ad}
+#percent{font:600 13px system-ui;font-variant-numeric:tabular-nums}
+#level{writing-mode:vertical-lr;direction:rtl;width:38px;height:124px;margin:0;padding:0;border:0;accent-color:#ffd88a;background:none;cursor:pointer;touch-action:none}
+#level:focus{outline:none}
+#level:focus-visible{outline:2px solid #ffdfa2;outline-offset:0;border-radius:22px}
+#mute{border:0;background:#ffffff14;box-shadow:none;width:40px;height:40px}
+#volumeBox.muted .waves,#volumeBox:not(.muted) .cross{display:none}
+#notice{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#06102bea;padding:10px 16px;border-radius:14px;text-align:center}
+@media(max-width:450px){footer{gap:5px}#create{padding:10px;font-size:13px}#create svg{display:none}#volumeButton{width:44px;height:44px}}
 </style>
 <div id="scene"><canvas id="sky"></canvas><canvas id="view"></canvas>
 <main><article>
@@ -131,22 +115,23 @@ footer{flex-wrap:wrap}
 </article></main>
 </div>
 <div id="intro" hidden><div id="comet"></div><div id="clock"></div></div><div id="flash"></div>
+<audio id="audio" preload="none" loop></audio>
+<div id="notice" role="status" hidden></div>
 <footer><div id="volumeBox" hidden>
-<button id="volumeButton" aria-label="Volume de la vidéo" aria-expanded="false" aria-controls="volumePanel">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+<button id="volumeButton" aria-label="Volume de la musique" aria-expanded="false" aria-controls="volumePanel">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="cross" d="M16 9l6 6m0-6-6 6"/></svg>
 </button>
-<div id="volumePanel" hidden><label for="level">Volume <output id="percent">100 %</output></label>
-<input id="level" type="range" min="0" max="100" value="100"></div>
-</div><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button><button id="listen" hidden>♫ YouTube</button></footer>
+<div id="volumePanel" hidden>
+<output id="percent" for="level">70 %</output>
+<input id="level" aria-label="Volume" type="range" min="0" max="100" value="70" aria-orientation="vertical">
+<button id="mute" aria-label="Couper le son"></button>
+</div></div><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button></footer>
 <div id="choice" hidden>
 <h2>Bonne année 2027</h2>
 <p id="signature"></p>
-<button id="listenNow">♫ Ouvrir avec YouTube</button>
+<button id="listenNow">♫ Ouvrir avec musique</button>
 <button id="silent">Ouvrir sans musique</button>
 </div>
-<aside id="player" hidden>
-<div><a id="external" target="_blank" rel="noopener noreferrer">Voir sur YouTube ↗</a><button id="stopMusic">Fermer le lecteur ×</button></div>
-</aside>
 <div id="editor" hidden>
 <header><button id="back">← Retour à la carte</button><span>✦ &nbsp; Vœux 2027</span></header>
 <div id="layout">
@@ -161,10 +146,10 @@ footer{flex-wrap:wrap}
 <label>Prénom<input name="prenom" maxlength="24" autocomplete="off" placeholder="Marie"></label>
 <label>Nom<input name="nom" maxlength="24" autocomplete="off" placeholder="Martin"></label></fieldset>
 <p>Laissez le destinataire vide pour envoyer la même carte à tout le monde.</p>
-<label id="sound">Musique YouTube <small>(facultatif)</small>
-<input id="music" type="text" inputmode="url" autocomplete="off" placeholder="Collez un lien YouTube" aria-describedby="problem hint">
+<label id="sound">Musique de fond <small>(facultatif)</small>
+<input id="music" type="text" inputmode="url" autocomplete="off" placeholder="https://exemple.fr/musique.mp3" aria-describedby="problem hint">
 <span id="problem" aria-live="polite"></span>
-<small id="hint">Ce navigateur retient votre vidéo pour les prochaines cartes. Videz le champ pour l’oublier.</small></label>
+<small id="hint">Lien direct HTTPS vers un fichier audio public (MP3, M4A, OGG ou WAV). Ce navigateur retient le lien. Videz le champ pour l’oublier.</small></label>
 <button id="generate">Créer mon lien <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 </div>
 <section id="result" hidden>
@@ -179,31 +164,24 @@ footer{flex-wrap:wrap}
 const $=id=>document.getElementById(id)
 const form=document.querySelector('form'), result=document.querySelector('section'), link=result.querySelector('input')
 const params=new URLSearchParams(location.search)
-function youtubeId(value){
+function audioUrl(value){
  try{
-  const url=new URL(/^[a-z]+:/i.test(value)?value:'https://'+value)
-  if(!['http:','https:'].includes(url.protocol))return ''
-  const host=url.hostname.replace(/^www\./,'')
-  let id=''
-  if(host==='youtu.be')id=url.pathname.slice(1)
-  if(['youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host)){
-   id=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)\/?$/)?.[1]
-  }
-  return /^[\w-]{11}$/.test(id||'')?id:''
+  const url=new URL(value)
+  if(url.protocol!=='https:'||url.username||url.password)return ''
+  if(!/\.(mp3|m4a|ogg|wav)$/i.test(url.pathname))return ''
+  return url.href
  }catch{return ''}
 }
-const video=params.get('yt')||''
-const hasVideo=/^[\w-]{11}$/.test(video)
-const musicKey='voeux2027.youtube'
+const track=audioUrl(params.get('audio'))
+const musicKey='voeux2027.audio'
 function savedMusic(){
  try{
-  const id=localStorage.getItem(musicKey)
-  return id&&/^[\w-]{11}$/.test(id)?'https://youtu.be/'+id:''
+  return audioUrl(localStorage.getItem(musicKey))
  }catch{return ''}
 }
 function rememberMusic(){
  const value=$('music').value.trim()
- const id=youtubeId(value)
+ const id=audioUrl(value)
  try{
   if(id)localStorage.setItem(musicKey,id)
   else if(!value)localStorage.removeItem(musicKey)
@@ -214,7 +192,7 @@ function rememberMusic(){
 $('music').value=savedMusic()
 function validateMusic(){
  const value=$('music').value.trim()
- const message=value&&!youtubeId(value)?'Collez le lien pour une vid\u00e9o YouTube ou videz ce champ.':''
+ const message=value&&!audioUrl(value)?'Utilisez un lien HTTPS direct vers un fichier MP3, M4A, OGG ou WAV.':''
  $('music').setCustomValidity(message)
  $('problem').textContent=message
  return !message
@@ -234,27 +212,39 @@ function show(p){
 }
 show(params)
 for(const field of form.querySelectorAll('[name]'))field.value=params.get(field.name)||''
-let waiting=hasVideo&&location.hash!=='#creer'
-let youtubePlayer
-let apiReady
+let waiting=!!(track||params.get('yt'))&&location.hash!=='#creer'
+const audio=$('audio')
+audio.volume=.7
+$('mute').innerHTML=$('volumeButton').innerHTML
+function displayVolume(){
+ const level=audio.muted?0:Math.round(audio.volume*100)
+ $('level').value=level
+ $('percent').textContent=level+' %'
+ $('volumeBox').classList.toggle('muted',level===0)
+ $('mute').setAttribute('aria-label',level?'Couper le son':'Réactiver le son')
+}
 function volumePanel(open){
  $('volumePanel').hidden=!open
  $('volumeButton').setAttribute('aria-expanded',String(open))
  if(open){
-  const level=youtubePlayer.isMuted()?0:youtubePlayer.getVolume()
-  $('level').value=level
-  $('percent').textContent=level+' %'
+  displayVolume()
   $('level').focus()
  }
 }
 $('volumeButton').onclick=()=>volumePanel($('volumePanel').hidden)
 $('level').oninput=()=>{
  const level=$('level').valueAsNumber
- $('percent').textContent=level+' %'
- if(level>0)youtubePlayer.unMute()
- else youtubePlayer.mute()
- youtubePlayer.setVolume(level)
+ audio.volume=level/100
+ audio.muted=!level
+ displayVolume()
 }
+$('mute').onclick=()=>{
+ audio.muted=!audio.muted
+ if(!audio.volume){audio.volume=.7;audio.muted=false}
+ displayVolume()
+ if(!audio.muted&&audio.paused)startMusic()
+}
+audio.onvolumechange=displayVolume
 document.addEventListener('click',event=>{
  if(!$('volumeBox').contains(event.target))volumePanel(false)
 })
@@ -264,56 +254,40 @@ document.addEventListener('keydown',event=>{
   $('volumeButton').focus()
  }
 })
-function connectVolume(frame){
- if(!apiReady){
-  apiReady=new Promise(resolve=>{
-   window.onYouTubeIframeAPIReady=resolve
-   const script=document.createElement('script')
-   script.src='https://www.youtube.com/iframe_api'
-   script.onerror=()=>{apiReady=null}
-   document.head.append(script)
-  })
- }
- apiReady.then(()=>{
-  if(!frame.isConnected)return
-  youtubePlayer=new YT.Player(frame,{events:{
-   onReady:()=>{if(frame.isConnected)$('volumeBox').hidden=false}
-  }})
- })
-}
-function closePlayer(){
+function stopAudio(){
  volumePanel(false)
  $('volumeBox').hidden=true
- youtubePlayer?.destroy()
- youtubePlayer=null
- $('player').querySelector('iframe')?.remove()
- $('player').hidden=true
- document.body.classList.remove('music')
- $('listen').hidden=!hasVideo
+ $('notice').hidden=true
+ audio.pause()
+ audio.removeAttribute('src')
+ audio.load()
+}
+function startMusic(){
+ audio.play().catch(error=>{
+  if(error.name==='AbortError'||!audio.hasAttribute('src'))return
+  $('notice').textContent='Musique indisponible. La carte continue sans son.'
+  $('notice').hidden=false
+  $('volumeBox').hidden=true
+  setTimeout(()=>$('notice').hidden=true,4200)
+ })
 }
 function openCard(sound){
  waiting=false
  document.querySelector('footer').inert=false
  $('choice').hidden=true
- if(sound){
-  const frame=document.createElement('iframe')
-  frame.title='Vidéo YouTube de la carte'
-  frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
-  frame.referrerPolicy='strict-origin-when-cross-origin'
-  frame.src='https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&autoplay=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)
-  $('external').href='https://www.youtube.com/watch?v='+video
-  $('player').hidden=false
-  $('listen').hidden=true
-  document.body.classList.add('music')
-  $('player').prepend(frame)
-  connectVolume(frame)
+ if(track){
+  audio.src=track
+  audio.muted=!sound
+  $('volumeBox').hidden=false
+  displayVolume()
+  if(sound)startMusic()
  }
  refresh()
 }
+$('listenNow').hidden=!track
+if(!track)$('silent').textContent='Ouvrir la carte'
 $('listenNow').onclick=()=>openCard(true)
 $('silent').onclick=()=>openCard(false)
-$('listen').onclick=()=>openCard(true)
-$('stopMusic').onclick=closePlayer
 let editing=false
 let refresh=()=>{}
 function draft(){
@@ -325,7 +299,7 @@ function route(){
  editing=location.hash==='#creer'
  document.body.classList.toggle('editing',editing)
  $('editor').hidden=!editing
- closePlayer()
+ stopAudio()
  $('choice').hidden=editing||!waiting
  $('signature').textContent=params.get('de')?'De la part de '+params.get('de').slice(0,24):''
  document.querySelector('footer').inert=waiting&&!editing
@@ -360,8 +334,8 @@ function cardUrl(){
  url.hash=''
  url.search=''
  for(const [key,value] of new FormData(form))if(value.trim())url.searchParams.set(key,value.trim())
- const id=youtubeId($('music').value.trim())
- if(id)url.searchParams.set('yt',id)
+ const id=audioUrl($('music').value.trim())
+ if(id)url.searchParams.set('audio',id)
  return url
 }
 form.onsubmit=e=>{
@@ -533,7 +507,10 @@ async function start(){
  }
  let pending
  function play(){cancelAnimationFrame(pending);last=performance.now();if(!paused&&!waiting&&!editing&&!document.hidden)pending=requestAnimationFrame(frame)}
- $('pause').onclick=()=>{paused=!paused;controls();play()}
+ $('pause').onclick=()=>{paused=!paused
+  if(paused)audio.pause()
+  else if(audio.hasAttribute('src')&&!audio.muted)startMusic()
+  controls();play()}
  document.onvisibilitychange=play
  $('replay').onclick=()=>{
   if(elapsed<duration){elapsed=duration}
