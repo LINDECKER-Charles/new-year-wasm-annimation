@@ -106,6 +106,13 @@ button[hidden]{display:none}
  .music footer{bottom:8px}
 }
 footer{flex-wrap:wrap}
+#volumeBox{position:relative}
+#volumeButton{width:46px;height:46px;padding:0;color:#ffe4ad;background:#07112dea;border:1px solid #ffdda76b}
+#volumePanel{position:absolute;bottom:55px;left:0;padding:12px 16px;background:#081632;border:1px solid #ffdda76b;border-radius:16px;box-shadow:0 6px 24px #02061b90;color:#ffebbf;width:206px}
+#volumePanel label{display:flex;justify-content:space-between}
+#level{padding:0;accent-color:#ffda8e;background:none;cursor:pointer;height:30px;margin:4px 0 0}
+#volumeBox[hidden],#volumePanel[hidden]{display:none}
+@media(max-width:540px){.music footer{gap:4px}.music #create{padding:10px;font-size:13px}.music #create svg{display:none}}
 </style>
 <div id="scene"><canvas id="sky"></canvas><canvas id="view"></canvas>
 <main><article>
@@ -124,7 +131,13 @@ footer{flex-wrap:wrap}
 </article></main>
 </div>
 <div id="intro" hidden><div id="comet"></div><div id="clock"></div></div><div id="flash"></div>
-<footer><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button><button id="listen" hidden>♫ YouTube</button></footer>
+<footer><div id="volumeBox" hidden>
+<button id="volumeButton" aria-label="Volume de la vidéo" aria-expanded="false" aria-controls="volumePanel">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+</button>
+<div id="volumePanel" hidden><label for="level">Volume <output id="percent">100 %</output></label>
+<input id="level" type="range" min="0" max="100" value="100"></div>
+</div><div id="transport"><button id="pause" aria-label="Pause" title="Pause" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button><button id="replay" aria-label="Passer" title="Passer" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div><button id="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Créer mes vœux</button><button id="listen" hidden>♫ YouTube</button></footer>
 <div id="choice" hidden>
 <h2>Bonne année 2027</h2>
 <p id="signature"></p>
@@ -222,7 +235,57 @@ function show(p){
 show(params)
 for(const field of form.querySelectorAll('[name]'))field.value=params.get(field.name)||''
 let waiting=hasVideo&&location.hash!=='#creer'
+let youtubePlayer
+let apiReady
+function volumePanel(open){
+ $('volumePanel').hidden=!open
+ $('volumeButton').setAttribute('aria-expanded',String(open))
+ if(open){
+  const level=youtubePlayer.isMuted()?0:youtubePlayer.getVolume()
+  $('level').value=level
+  $('percent').textContent=level+' %'
+  $('level').focus()
+ }
+}
+$('volumeButton').onclick=()=>volumePanel($('volumePanel').hidden)
+$('level').oninput=()=>{
+ const level=$('level').valueAsNumber
+ $('percent').textContent=level+' %'
+ if(level>0)youtubePlayer.unMute()
+ else youtubePlayer.mute()
+ youtubePlayer.setVolume(level)
+}
+document.addEventListener('click',event=>{
+ if(!$('volumeBox').contains(event.target))volumePanel(false)
+})
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('volumePanel').hidden){
+  volumePanel(false)
+  $('volumeButton').focus()
+ }
+})
+function connectVolume(frame){
+ if(!apiReady){
+  apiReady=new Promise(resolve=>{
+   window.onYouTubeIframeAPIReady=resolve
+   const script=document.createElement('script')
+   script.src='https://www.youtube.com/iframe_api'
+   script.onerror=()=>{apiReady=null}
+   document.head.append(script)
+  })
+ }
+ apiReady.then(()=>{
+  if(!frame.isConnected)return
+  youtubePlayer=new YT.Player(frame,{events:{
+   onReady:()=>{if(frame.isConnected)$('volumeBox').hidden=false}
+  }})
+ })
+}
 function closePlayer(){
+ volumePanel(false)
+ $('volumeBox').hidden=true
+ youtubePlayer?.destroy()
+ youtubePlayer=null
  $('player').querySelector('iframe')?.remove()
  $('player').hidden=true
  document.body.classList.remove('music')
@@ -237,12 +300,13 @@ function openCard(sound){
   frame.title='Vidéo YouTube de la carte'
   frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
   frame.referrerPolicy='strict-origin-when-cross-origin'
-  frame.src='https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&autoplay=1'
+  frame.src='https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&autoplay=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)
   $('external').href='https://www.youtube.com/watch?v='+video
   $('player').hidden=false
   $('listen').hidden=true
   document.body.classList.add('music')
   $('player').prepend(frame)
+  connectVolume(frame)
  }
  refresh()
 }
